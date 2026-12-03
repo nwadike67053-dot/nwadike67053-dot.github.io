@@ -20,9 +20,8 @@ function resetAndRender() {
 // all of your apply functions
 function applyAndRender() {
   // Multiple TODOs: Call your apply function(s) here
-  let rand = filters[Math.floor(Math.random() * filters.length)];
-  applyFilter(rand);
-  applyFilterNoBackground(rand);
+  applyFilter(filters[Math.floor(Math.random() * filters.length)]);
+  applyFilterNoBackground(filters[Math.floor(Math.random() * filters.length)]);
 
   applyFilter(filters[filters.length - 1]);
   // do not change the below line of code
