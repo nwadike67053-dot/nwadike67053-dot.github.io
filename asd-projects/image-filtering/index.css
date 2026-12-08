@@ -8,7 +8,7 @@ body > div {
   position: relative;
 }
 
-#button-box {
+.button-box {
   position: relative;
   top: 350px;
 }
@@ -16,7 +16,7 @@ body > div {
 button {
   width: 120px;
   padding: 5px;
-  margin-left: 12px;
+  margin-left: 0.5em;
 }
 
 #apply {
@@ -24,5 +24,26 @@ button {
 }
 
 #reset {
-  background: red;
+  background: #ff5a5a;
+}
+
+#reddify {
+  background: rgb(255, 0, 0);
+}
+
+#decrease_blue {
+  background: rgb(200, 200, 0);
+}
+
+#inc_green_blue {
+  background: rgb(10, 200, 235)
+}
+
+#blue_by_red {
+  background: #d303Fb
+}
+
+#invert {
+  background: #000;
+  color: #FFFFFF
 }

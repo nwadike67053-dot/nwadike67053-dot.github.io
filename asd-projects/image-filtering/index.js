@@ -4,7 +4,51 @@ $(document).ready(function () {
   render($("#display"), image);
   $("#apply").on("click", applyAndRender);
   $("#reset").on("click", resetAndRender);
+
+  $("#reddify").on("click", applyRed);
+  $("#decrease_blue").on("click", decBlue);
+  $("#inc_green_blue").on("click", greenIncBlue);
+  $("#blue_by_red").on("click", blueByRed);
+  $("#invert").on("click", invert);
 });
+
+function keepInBounds(num) {
+  if (num < 0) {
+    return 0;
+  }
+  if (num > 255) {
+    return 255;
+  } else {
+    return num;
+  }
+}
+
+const filters = [
+  function reddify(pixarr) {
+    pixarr[RED] = keepInBounds((pixarr[RED] += 75));
+  },
+
+  function decreaseBlue(pixarr) {
+    pixarr[BLUE] = keepInBounds(pixarr[BLUE] - 50);
+  },
+
+  function increaseGreenByBlue(pixarr) {
+    pixarr[GREEN] = keepInBounds((pixarr[GREEN] += pixarr[BLUE]));
+  },
+
+  function BlueByRed(pixarr) {
+    pixarr[BLUE] = keepInBounds(
+      (pixarr[RED] ^ 1.2) * (pixarr[RED] / pixarr[BLUE]),
+    );
+  },
+
+  function invert(pixarr) {
+    for (var i = 0; i < pixarr.length; i++) {
+      pixarr[i] = keepInBounds(255 - pixarr[i]);
+    }
+  },
+  //
+];
 
 /////////////////////////////////////////////////////////
 //////// event handler functions are below here /////////
@@ -18,15 +62,41 @@ function resetAndRender() {
 
 // this function applies the filters to the image and is where you should call
 // all of your apply functions
+// sometimes the button(s) just breaks ???  will work then suddenly stops
 function applyAndRender() {
   // Multiple TODOs: Call your apply function(s) here
-  applyFilter(filters[Math.floor(Math.random() * filters.length)]);
-  applyFilterNoBackground(filters[Math.floor(Math.random() * filters.length)]);
-
-  applyFilter(filters[filters.length - 1]);
+  let rand = Math.floor(Math.random() * filters.length);
+  applyFilter(filters[rand]);
+  //  applyFilterNoBackground(filters[Math.floor(Math.random() * filters.length)]);
   // do not change the below line of code
   render($("#display"), image);
 }
+
+function applyRed() {
+  applyFilter(filters[0]);
+  render($("#display"), image);
+}
+
+function decBlue() {
+  applyFilter(filters[1]);
+  render($("#display"), image);
+}
+
+function greenIncBlue() {
+  applyFilter(filters[2]);
+  render($("#display"), image);
+}
+
+function blueByRed() {
+  applyFilter(filters[3]);
+  render($("#display"), image);
+}
+
+function invert() {
+  applyFilter(filters[4]);
+  render($("#display"), image);
+}
+// this should be refactored,,, cant call .onclick jq w/ args so idk
 
 /////////////////////////////////////////////////////////
 // "apply" and "filter" functions should go below here //
@@ -51,43 +121,6 @@ function rgbArrayToString(rgbArray) {
   return "rgb(" + rgbArray[0] + "," + rgbArray[1] + "," + rgbArray[2] + ")";
 }
 
-function keepInBounds(num) {
-  if (num < 0) {
-    num = 0;
-  }
-  if (num < 255) {
-    num = 255;
-  }
-  return num;
-}
-
-const filters = [
-  function reddify(pixarr) {
-    pixarr[RED] = 255;
-  },
-
-  function decreaseBlue(pixarr) {
-    pixarr[BLUE] = keepInBounds(pixarr[BLUE] - 50);
-  },
-
-  function increaseGreenByBlue(pixarr) {
-    pixarr[GREEN] += pixarr[BLUE];
-    keepInBounds(pixarr[GREEN]);
-  },
-
-  function BlueByRed(pixarr) {
-    pixarr[BLUE] = pixarr[RED] * 2 * (pixarr[RED] / pixarr[BLUE]);
-    keepInBounds(pixarr[BLUE]);
-  },
-
-  function invert(pixarr) {
-    for (var i = 0; i < pixarr.length; i++) {
-      pixarr[i] = 255 - pixarr[i];
-      keepInBounds(pixarr[i]);
-    }
-  },
-];
-
 function applyFilterNoBackground(filterFunction) {
   var backgroundColor = image[0][0];
   for (var row = 0; row < image.length - 1; row++) {
@@ -106,13 +139,9 @@ function applyFilterNoBackground(filterFunction) {
 function applyFilter(filterFunction) {
   for (var row = 0; row < image.length; row++) {
     for (var col = 0; col < image[row].length; col++) {
-      let pixel = image[row][col];
-      // change col
-
-      let pixelArray = rgbStringToArray(pixel);
+      let pixelArray = rgbStringToArray(image[row][col]);
       filterFunction(pixelArray);
-      let updatedPixel = rgbArrayToString(pixelArray);
-      image[row][col] = updatedPixel;
+      image[row][col] = rgbArrayToString(pixelArray);
     }
   }
 }
